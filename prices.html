@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Прайс на оборудование — ЭнергоКонтур</title>
+<style>
+:root{--ink:#101110;--paper:#faf9f7;--accent:#a71f18;--line:#d5d3d1;--space-8:.5rem;--space-16:1rem;--space-24:1.5rem;--space-40:2.5rem}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:1rem/1.5 Inter,"Segoe UI",sans-serif}
+.shell{width:min(calc(100% - var(--space-16)*2),65rem);margin-inline:auto}
+a{color:var(--accent);text-underline-offset:.2em}
+header{padding-block:var(--space-16);border-bottom:1px solid var(--line)}
+main{padding-block:var(--space-40)}
+h1,h2{line-height:1.15;overflow-wrap:anywhere}
+h1{font-size:clamp(2rem,4vw,3.5rem);margin:0}
+h2{font-size:clamp(1.5rem,3vw,2.4rem)}
+nav{display:flex;flex-wrap:wrap;gap:var(--space-16)}
+section{padding-block:var(--space-16)}
+section ul{list-style:none;padding:0;margin:0}
+section li{padding-block:var(--space-8);border-top:1px solid var(--line);display:grid;gap:var(--space-8);grid-template-columns:1fr auto;overflow-wrap:anywhere}
+.amount{white-space:nowrap}
+.specs{display:flex;flex-wrap:wrap;column-gap:var(--space-16);row-gap:0;grid-column:1 / -1;margin:0;color:#494944;font-size:.875rem}
+.specs div{display:flex;flex-wrap:wrap;column-gap:.25rem}
+.specs dd{margin:0;color:var(--ink);font-weight:600}
+section li:target{outline:2px solid var(--accent);outline-offset:3px}
+</style></head>
+<body><header><div class="shell"><a href="index.html">На сайт «ЭнергоКонтур»</a></div></header>
+<main class="shell">
+<h1>Прайс на оборудование</h1>
+<nav aria-label="Категории прайса"><a href="#diesel">Дизельные</a><a href="#inverter">Инверторные</a><a href="#solar">Солнечные</a></nav>
+<div id="offers"></div>
+<noscript><p>Для вывода таблиц включите JavaScript.</p></noscript>
+</main>
+<script src="market.js"></script>
+<script>
+const groups = {
+  diesel: 'Дизельные генераторы',
+  inverter: 'Инверторы с аккумулятором',
+  solar: 'Солнечные системы с аккумулятором'
+};
+const root = document.querySelector('#offers');
+const specNumber = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 3});
+for (const [system, title] of Object.entries(groups)) {
+  const section = document.createElement('section');
+  section.id = system;
+  const heading = document.createElement('h2');
+  heading.textContent = title;
+  const list = document.createElement('ul');
+  for (const offer of marketOffers[system]) {
+    const [, model, price, power, battery, panels] = offer;
+    const row = document.createElement('li');
+    row.id = marketOfferId(system, offer);
+    const name = document.createElement('strong');
+    name.textContent = model;
+    const amount = document.createElement('b');
+    amount.className = 'amount';
+    amount.textContent = formatMarketPrice(price);
+    const specs = document.createElement('dl');
+    specs.className = 'specs';
+    const values = [[system === 'diesel' ? 'Мощность' : 'Инвертор', power, 'кВт']];
+    if (battery) values.push(['АКБ', battery, 'кВт·ч']);
+    if (panels) values.push(['Панели', panels, 'кВт']);
+    for (const [label, value, unit] of values) {
+      const field = document.createElement('div');
+      const term = document.createElement('dt');
+      term.textContent = label;
+      const reading = document.createElement('dd');
+      reading.textContent = specNumber.format(value) + ' ' + unit;
+      field.append(term, reading);
+      specs.append(field);
+    }
+    row.append(name, amount, specs);
+    list.append(row);
+  }
+  section.append(heading, list);
+  root.append(section);
+}
+if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+</script>
+</body></html>

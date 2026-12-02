@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ЭнергоКонтур — генераторы и системы автономного питания</title>
+<style>
+/* Палитра «ЭнергоКонтур» */
+:root {
+  /* Общая шкала отступов, от элементов формы до пауз между разделами. */
+  --space-0: 0;
+  --space-4: .25rem;
+  --space-8: .5rem;
+  --space-12: .75rem;
+  --space-16: 1rem;
+  --space-20: 1.25rem;
+  --space-24: 1.5rem;
+  --space-32: 2rem;
+  --space-40: 2.5rem;
+  --space-64: 4rem;
+  --space-80: 5rem;
+  --space-96: 6rem;
+  --space-128: 8rem;
+
+  --color-brand: #c9251c;
+  --color-text: #101110;
+  --color-background: #faf9f7;
+  --color-accent: #a71f18;
+  --color-on-dark: #fff;
+  --color-muted: color-mix(in srgb, var(--color-text) 73%, var(--color-background));
+  --color-surface: color-mix(in srgb, var(--color-brand) 4%, var(--color-background));
+  --color-line: color-mix(in srgb, var(--color-text) 16%, var(--color-background));
+  --color-control: color-mix(in srgb, var(--color-text) 61%, var(--color-background));
+  --color-accent-hover: color-mix(in srgb, var(--color-accent) 76%, var(--color-text));
+  --color-scrim-strong: color-mix(in srgb, var(--color-text) 94%, transparent);
+  --color-scrim-text: color-mix(in srgb, var(--color-text) 74%, transparent);
+  --color-scrim-end: color-mix(in srgb, var(--color-text) 13%, transparent);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:var(--space-0);background:var(--color-background);color:var(--color-text);font:1rem/1.5 Inter,"Segoe UI",sans-serif}
+a{color:inherit}
+button,select,input,textarea{font:inherit}
+:focus-visible{outline:3px solid var(--color-accent);outline-offset:var(--space-4)}
+.shell{width:min(calc(100% - var(--space-20) * 2),76rem);margin-inline:auto}
+header{border-bottom:1px solid var(--color-line)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:var(--space-16);min-height:4.5rem}
+.brand{display:inline-flex;align-items:center;gap:var(--space-12);font-weight:800;text-decoration:none}
+nav{display:flex;gap:var(--space-24)}
+nav a{text-decoration:none}
+nav a:hover{color:var(--color-accent)}
+section{padding-block:var(--space-64);border-bottom:1px solid var(--color-line)}
+h1,h2,h3,p{margin:var(--space-0)}
+h1,h2,h3{line-height:1.04;letter-spacing:-.04em}
+h1{font-size:clamp(2.35rem,6.35vw,5.6rem);max-width:12ch}
+h1 span{color:var(--color-brand)}
+h2{font-size:clamp(2rem,4vw,3.5rem);margin-bottom:var(--space-24)}
+h3{font-size:clamp(1.35rem,2.4vw,1.9rem)}
+.lead{margin:var(--space-24) var(--space-0) var(--space-40);max-width:37ch;color:var(--color-muted);font-size:1.12rem}
+.button{display:inline-flex;align-items:center;justify-content:center;min-height:3rem;padding:var(--space-12) var(--space-16);border:1px solid var(--color-accent);background:var(--color-accent);color:var(--color-on-dark);text-decoration:none;cursor:pointer;font-weight:650}
+.button:hover{background:var(--color-accent-hover);border-color:var(--color-accent-hover)}
+.cards,.split{display:grid;gap:var(--space-16)}
+.card{border:1px solid var(--color-line);border-top:3px solid var(--color-text);display:flex;flex-direction:column}.card-image{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;background:var(--color-surface);border-bottom:1px solid var(--color-line)}.card-body{padding:var(--space-20);display:flex;flex:1;flex-direction:column;gap:var(--space-12);align-items:flex-start}
+.card p,.split p,details p,.note{color:var(--color-muted)}
+.card .choose{margin-top:auto;background:transparent;color:var(--color-text);border:1px solid var(--color-control);padding:var(--space-8) var(--space-12);min-height:2.75rem;cursor:pointer}
+.card .choose:hover{color:var(--color-accent);border-color:var(--color-accent)}
+details{padding:var(--space-8) var(--space-0);border-top:1px solid var(--color-line)}
+details p{margin-top:var(--space-4);max-width:60ch}
+summary{cursor:pointer;font-weight:650}
+#request{background:var(--color-surface)}
+form{display:grid;gap:var(--space-12);max-width:34rem}
+label{display:grid;gap:var(--space-4);font-weight:650}
+select,textarea{width:100%;padding:var(--space-12);border:1px solid var(--color-control);background:var(--color-on-dark);color:var(--color-text);border-radius:0}
+textarea{resize:vertical;min-height:5rem}
+form .button{justify-self:start}
+.demo-result{min-height:1.5em;font-weight:650}
+footer{padding:var(--space-24) var(--space-0);color:var(--color-muted)}
+@media(min-width:52rem){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.split{grid-template-columns:1fr 1fr}.card-body{padding:var(--space-24)}}
+@media(max-width:31rem){.top{flex-wrap:wrap;padding:var(--space-12) var(--space-0);gap:var(--space-8)}nav{gap:var(--space-16)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.power-mark{position:relative;display:grid;place-items:center;width:2.25rem;height:1.45rem;flex:none;border:2px solid var(--color-text);color:var(--color-brand)}
+.power-mark::before,.power-mark::after{content:"";position:absolute;border:2px solid var(--color-text)}
+.power-mark::before{left:21%;right:21%;height:26%;bottom:100%;border-bottom:0}
+.power-mark::after{left:-8%;right:-8%;bottom:-20%;border-width:0 0 2px}
+.power-mark span{width:45%;height:79%;background:currentColor;clip-path:polygon(53% 0,100% 0,64% 39%,100% 39%,28% 100%,44% 56%,0 56%)}
+.brand-copy{display:grid;line-height:1.2}
+.brand-copy small{font-size:.75rem;font-weight:500;color:var(--color-muted);margin-top:var(--space-4)}
+.calc-intro{max-width:64ch;margin-bottom:var(--space-24);color:var(--color-muted)}
+#power-calc{max-width:none}
+#power-calc fieldset{min-width:0;padding:var(--space-16);border:1px solid var(--color-line);margin:var(--space-0)}
+#power-calc legend{font-weight:750;padding:var(--space-0) var(--space-8)}
+.calc-grid,.device-row,.calc-stats{display:grid;gap:var(--space-12)}
+.device-row{border-bottom:1px solid var(--color-line);padding:var(--space-12) var(--space-0);align-items:end}
+.device-row:last-child{margin-bottom:var(--space-12)}
+.device-row label,.calc-grid label{font-size:.9rem}
+input[type="number"]{min-width:0;width:100%;padding:var(--space-12);border:1px solid var(--color-control);background:var(--color-on-dark);color:var(--color-text)}
+.secondary{color:var(--color-text);background:var(--color-on-dark);border:1px solid var(--color-control);padding:var(--space-8) var(--space-12);min-height:2.7rem;cursor:pointer}
+.secondary:hover{color:var(--color-accent);border-color:var(--color-accent)}
+#power-calc fieldset .note{margin:var(--space-12) var(--space-0)}
+#calc-result:not(:empty){border-top:3px solid var(--color-text);margin:var(--space-24) var(--space-0);padding:var(--space-16) var(--space-0)}
+.calc-stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));margin:var(--space-12) var(--space-0) var(--space-16)}
+.calc-stats div{background:var(--color-surface);padding:var(--space-12)}
+.calc-stats dt{font-size:.9rem;color:var(--color-muted)}
+.calc-stats dd{font-weight:750;margin:var(--space-0)}
+.calc-offer{border-top:1px solid var(--color-line);padding:var(--space-16) var(--space-0);display:grid;gap:var(--space-8);justify-items:start}
+.calc-offer h3{letter-spacing:-.025em}
+.market-list{display:grid;padding:var(--space-0);list-style:none}
+.market-list li{display:grid;gap:var(--space-4);padding:var(--space-12) var(--space-0);border-bottom:1px solid var(--color-line)}
+.price{font-weight:750;margin-top:auto}
+.card .choose{margin-top:var(--space-0)}
+@media(min-width:36rem){.calc-grid,.device-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:62rem){.device-row{grid-template-columns:minmax(0,1.8fr) minmax(0,1.35fr) repeat(4,minmax(0,1fr)) auto}}
+
+.photo-hero {
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(36rem, 55vw, 46rem);
+  padding-block: var(--space-80);
+  display: grid;
+  align-items: center;
+  background: var(--color-text);
+  color: var(--color-on-dark);
+}
+.hero-photo, .photo-hero::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hero-photo { object-fit: cover; object-position: 70% center; z-index: -2; }
+.photo-hero::before {
+  content: "";
+  background: linear-gradient(90deg, var(--color-scrim-strong), var(--color-scrim-text) 58%, var(--color-scrim-end));
+  z-index: -1;
+}
+.photo-hero h1 span { color: var(--color-on-dark); }
+.photo-hero .lead { color: var(--color-on-dark); }
+.works-grid { display: grid; gap: var(--space-20) var(--space-16); }
+.works-grid figure { margin:var(--space-0); border-top: 2px solid var(--color-text); }
+.works-grid img { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; object-fit: cover; background: var(--color-surface); }
+.works-grid figcaption { padding:var(--space-12) var(--space-0); font-weight: 600; }
+@media (min-width: 36rem) { .works-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 60rem) { .works-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 51.99rem) {
+  .photo-hero { min-height: 40rem; align-items: end; }
+  .hero-photo { object-position: 79% center; }
+  .photo-hero::before { background: linear-gradient(0deg, var(--color-scrim-strong), var(--color-scrim-text)); }
+}
+@media (max-width: 35.99rem) { nav { flex-wrap: wrap; column-gap:var(--space-12); row-gap:var(--space-4); } }
+
+input::placeholder, textarea::placeholder { color: var(--color-muted); opacity: 1; }
+.photo-hero :focus-visible { outline-color: var(--color-on-dark); }
+@media (min-width: 52rem) { .hero-copy > div { max-width: min(36rem, 55%); } }
+@media (max-width: 25rem) { #calculator h2 { font-size: clamp(1.5rem, 7.5vw, 2rem); overflow-wrap: anywhere; } }
+.device-row .device-name,.device-row .device-supply{min-width:0}
+.device-help{grid-column:1 / -1}
+.works-grid figure:target{outline:2px solid var(--color-accent);outline-offset:var(--space-4)}
+
+#market h2, #questions h2 { margin-bottom: var(--space-16); }
+#market .calc-intro { margin-bottom: var(--space-12); }
+.market-list { margin: var(--space-4) var(--space-0) var(--space-0); }
+.market-list li { padding-block: var(--space-8); }
+.market-list li:last-child { border-bottom: 0; }
+@media (min-width: 52rem) {
+  section { padding-block: var(--space-96); }
+  .photo-hero { padding-block: var(--space-128); }
+  .split { column-gap: var(--space-32); }
+}
+input[type="text"], input[type="tel"] {
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-12);
+  border: 1px solid var(--color-control);
+  background: var(--color-on-dark);
+  color: var(--color-text);
+}
+.consent-row { display: flex; align-items: flex-start; gap: var(--space-8); }
+.consent-row input { margin-top: var(--space-4); accent-color: var(--color-accent); }
+.consent-row label { display: block; font-weight: 400; }
+.consent-link { justify-self: start; }
+.selection-steps { padding-inline-start: var(--space-20); margin-block: var(--space-0); }
+.selection-steps li + li { margin-top: var(--space-12); }
+.card-description { min-height: 3em; }
+.card .choose { width: 100%; font-weight: 700; }
+@media (max-width: 24rem) { .photo-hero h1 { overflow-wrap: anywhere; } }
+#calculator h2 { overflow-wrap: anywhere; }
+</style>
+</head>
+<body id="top">
+<header><div class="shell top">
+<a class="brand" href="#top"><span class="power-mark" aria-hidden="true"><span></span></span><span class="brand-copy">ЭнергоКонтур<small>Генераторы и автономное питание</small></span></a>
+<nav aria-label="Разделы сайта"><a href="#catalog">Оборудование</a><a href="#works">Работы</a><a href="#calculator">Калькулятор</a><a href="prices.html">Прайс</a></nav>
+</div></header>
+<main>
+<section class="photo-hero">
+<img class="hero-photo" src="assets/works-v2/home-generator-hero.webp" width="1600" height="900" alt="Дизельный генератор в защитном кожухе у стены частного дома" fetchpriority="high">
+<div class="shell hero-copy">
+<div><h1>Генераторы и системы <span>автономного питания</span></h1>
+<p class="lead">Подбираем резервное питание для дома и дачи в Республике Крым. Для небольших магазинов, кофеен и мастерских считаем только технику, которой нужно работать при отключении сети.</p>
+<a class="button" href="#calculator">Рассчитать стоимость</a></div>
+</div></section>
+<section id="catalog"><div class="shell">
+<h2>Оборудование</h2>
+<div class="cards">
+<article class="card"><img class="card-image" src="assets/equipment-diesel.png" width="1536" height="1024" alt="Дизельный генератор в защитном кожухе"><div class="card-body"><h3>Дизельные генераторы</h3><p class="card-description">Для дома с насосом, холодильником и освещением, когда нужен резерв на несколько часов.</p><button type="button" class="choose" data-type="diesel">ВЫБРАТЬ</button></div></article>
+<article class="card"><img class="card-image" src="assets/equipment-inverter.png" width="1536" height="1024" alt="Настенный инвертор и аккумуляторный блок"><div class="card-body"><h3>Инверторные системы</h3><p class="card-description">Для света, связи и холодильника во время перебоев с сетью.</p><button type="button" class="choose" data-type="inverter">ВЫБРАТЬ</button></div></article>
+<article class="card"><img class="card-image" src="assets/equipment-solar.png" width="1536" height="1024" alt="Солнечные панели, инвертор и аккумулятор"><div class="card-body"><h3>Системы с солнечными панелями</h3><p class="card-description">Для дома или дачи, где есть место для панелей на крыше или участке.</p><button type="button" class="choose" data-type="solar">ВЫБРАТЬ</button></div></article>
+</div></div></section>
+<section id="questions"><div class="shell split"><div><h2>Что проверяем перед подбором</h2>
+<ol class="selection-steps">
+<li>Уточняем населённый пункт, фазность сети, список приборов и время резерва. Проверяем, какие приборы работают одновременно и что происходит при пуске насоса или компрессора.</li>
+<li>Для генератора проверяем условия наружного размещения. Для инвертора уточняем, где разместить батарею. Для солнечной системы оцениваем площадь, ориентацию, затенение крыши или участка и подбираем крепления под поверхность.</li>
+<li>Готовим список оборудования и отдельно показываем позиции, которые зависят от объекта: защиту, кабель, крепления, доставку и монтаж.</li>
+</ol></div>
+<div>
+<details><summary>С чего начать расчёт мощности?</summary><p>Для дома начните со света, связи, холодильника и насоса или котла. Для магазина добавьте кассу и холодильную витрину. Мощность для расчёта берите с шильдика, пусковую нагрузку насоса или компрессора указывайте отдельно.</p></details>
+<details><summary>Чем резервное питание отличается от автономного?</summary><p>Если свет отключают на несколько часов, сравните генератор и инвертор с батареей. Для дачи без сети посчитайте суточную нагрузку, зимнюю выработку панелей и резерв на пасмурные дни.</p></details>
+<details><summary>От чего зависит стоимость?</summary><p>Дизельный комплект начинается с генератора. Для инверторного решения нужны инвертор и совместимая батарея. В солнечный комплект входят панели, гибридный инвертор и батарея. Крепления, кабель и защиту уточняем по объекту. Цены оборудования, доставку и монтаж определяем отдельно.</p></details>
+</div></div></section>
+<section id="works"><div class="shell">
+<h2>Примеры систем питания</h2>
+<div class="works-grid">
+<figure id="work-home-generator"><img src="assets/works-v2/home-generator.webp" width="960" height="540" loading="lazy" decoding="async" alt="Дизельный генератор в защитном кожухе у стены частного дома"><figcaption>Генератор у частного дома</figcaption></figure>
+<figure id="work-roof-solar"><img src="assets/works-v2/roof-solar.webp" width="960" height="540" loading="lazy" decoding="async" alt="Солнечные панели на крыше дома, рядом настенный инвертор и аккумулятор"><figcaption>Солнечная система для дома</figcaption></figure>
+<figure id="work-battery-backup"><img src="assets/works-v2/battery-backup.webp" width="544" height="306" loading="lazy" decoding="async" alt="Настенный инвертор, аккумуляторный блок и электрический щит"><figcaption>Инвертор и аккумулятор</figcaption></figure>
+<figure id="work-heating-reserve"><img src="assets/works-v2/heating-reserve.webp" width="960" height="540" loading="lazy" decoding="async" alt="Домашняя котельная с котлом, трубами отопления, инвертором и аккумулятором"><figcaption>Резерв для отопления</figcaption></figure>
+<figure id="work-local-shop"><img src="assets/works-v2/local-shop.webp" width="960" height="540" loading="lazy" decoding="async" alt="Витрины, морозильный ларь и касса в небольшом продуктовом магазине"><figcaption>Холодильники и касса магазина</figcaption></figure>
+<figure id="work-coffee-counter"><img src="assets/works-v2/coffee-counter.webp" width="960" height="540" loading="lazy" decoding="async" alt="Кофемашина на стойке и инвертор с аккумулятором на стене рядом"><figcaption>Питание кофейной точки</figcaption></figure>
+<figure id="work-small-workshop"><img src="assets/works-v2/small-workshop.webp" width="960" height="540" loading="lazy" decoding="async" alt="Компрессор, вытяжная вентиляция и инвертор с аккумулятором в небольшой мастерской"><figcaption>Компрессор и вытяжка мастерской</figcaption></figure>
+<figure id="work-garage-door"><img src="assets/works-v2/garage-door.webp" width="544" height="306" loading="lazy" decoding="async" alt="Электропривод секционных гаражных ворот и блок управления"><figcaption>Электропривод ворот</figcaption></figure>
+<figure id="work-office-printer"><img src="assets/works-v2/office-printer.webp" width="544" height="306" loading="lazy" decoding="async" alt="Лазерный принтер на столе рядом с рабочим местом небольшого офиса"><figcaption>Лазерный принтер в офисе</figcaption></figure>
+</div></div></section>
+<section id="calculator"><div class="shell">
+<h2>Калькулятор энергонезависимости</h2>
+<p class="calc-intro">Укажите технику и время работы без сети.</p>
+<form id="power-calc">
+<fieldset><legend>Техника</legend>
+<p class="note">Укажите входную мощность, фазность и напряжение по паспорту прибора, а также фактическое время работы. Для двигателей проверьте пусковую нагрузку с учётом способа запуска.</p>
+<div id="device-rows"></div>
+<button class="secondary" id="add-device" type="button">Добавить прибор</button>
+</fieldset>
+<fieldset><legend>Освещение и время работы</legend>
+<p class="note">Если добавили все светильники поштучно, укажите площадь 0 м². Иначе внесите только площадь с оставшимся освещением.</p>
+<div class="calc-grid">
+<label>Площадь со светом, м²<input name="area" type="number" min="0" max="10000" step="any" value="30" required></label>
+<label>Мощность LED-света, Вт/м²<input name="lighting" type="number" min="0" max="100" step="any" value="5" required></label>
+<label>Время работы света, ч<input name="lightHours" type="number" min="0" max="168" step="any" value="4" required></label>
+<label>Сколько часов без сети<input name="backup" type="number" min="0.25" max="168" step="any" value="4" required></label>
+<label>Тип оборудования<select name="system"><option value="all">Сравнить три типа</option><option value="diesel">Дизельный генератор</option><option value="inverter">Инвертор с аккумулятором</option><option value="solar">Система с солнечными панелями</option></select></label>
+<label>Солнечные часы в сутки<input name="sun" type="number" min="0.25" max="12" step="any" placeholder="Если известны"></label>
+</div>
+<p class="note">Укажите эквивалентные часы полного солнца для вашего места и сезона, если такой сценарий повторяется ежедневно. При пустом поле подбор учитывает только инвертор и батарею.</p>
+</fieldset>
+<button class="button" type="submit">Рассчитать</button>
+</form>
+<div id="calc-result" aria-live="polite" tabindex="-1"></div>
+<details><summary>Как рассчитан результат</summary>
+<p>К сумме рабочих мощностей добавляем 25% запаса. Пусковой пик считаем отдельно: рабочая нагрузка плюс самая большая пусковая прибавка одного прибора. Для консервативного сравнения используем номинал источника.</p>
+<p>Энергию считаем по часам фактической работы. Для LiFePO₄ приняты 80% доступной ёмкости и КПД 90%, для AGM — 50% и 90%.</p>
+<p>При вводе солнечных часов энергия сценария считается суточной. Ориентир по панелям — эта энергия, делённая на солнечные часы и коэффициент 0,75. Реальная выработка зависит от места, сезона и затенения.</p>
+<p>Стоимость считается по выборке однофазного оборудования 220–230 В. Для трёхфазных нагрузок результат показывает суммарное потребление. Сверьте пусковые параметры и допустимую мощность АКБ с паспортами. Монтаж, доставка и топливо в расчёт не входят.</p>
+</details>
+</div></section>
+<section id="market"><div class="shell">
+<h2>Цены на оборудование</h2>
+<a class="button" href="prices.html">Открыть прайс</a>
+</div></section>
+<section id="request"><div class="shell"><h2>Подбор системы</h2>
+<form id="selection" method="post">
+<label>Тип системы<select id="type" name="type" required><option value="">Выберите вариант</option><option value="diesel">Дизельный генератор</option><option value="inverter">Инверторная система</option><option value="solar">Система с солнечными панелями</option><option value="unsure">Ещё выбираю</option></select></label>
+<label>Как к Вам обращаться<input name="customer" type="text" autocomplete="off" required maxlength="80"></label>
+<label>Телефон для связи<input name="phone" type="tel" inputmode="tel" autocomplete="off" required maxlength="25"></label>
+<div id="request-calculation" hidden><label>Данные из калькулятора<textarea name="calculation" rows="6" readonly></textarea></label></div>
+<label>Что нужно запитать?<textarea id="request-load" name="load" placeholder="Например, дом в Бахчисарайском районе: котёл, холодильник и свет на 4 часа"></textarea></label>
+<div class="consent-row"><input id="consent" name="consent" type="checkbox" required><label for="consent">Согласен на обработку персональных данных для ответа на заявку.</label></div>
+<a class="consent-link" href="consent.html" target="_blank" rel="noopener">Текст согласия</a>
+<button class="button" type="submit" disabled>Оставить заявку</button>
+<p class="demo-result" role="status" id="result"></p>
+</form></div></section>
+</main>
+<footer><div class="shell">ЭнергоКонтур · Учебный макет</div></footer>
+<script>
+const result = document.querySelector('#result');
+const selection = document.querySelector('#selection');
+const phone = selection.elements.phone;
+phone.addEventListener('input', () => phone.setCustomValidity(''));
+selection.addEventListener('input', () => { result.textContent = ''; });
+selection.addEventListener('submit', event => {
+  event.preventDefault();
+  const digits = phone.value.replace(/\D/g, '');
+  if (!/^[+\d\s()\-]+$/.test(phone.value) || !/^[78]\d{10}$/.test(digits)) {
+    phone.setCustomValidity('Введите номер в формате +7 или 8 и ещё 10 цифр.');
+    phone.reportValidity();
+    return;
+  }
+  selection.reset();
+  result.textContent = 'Спасибо за обращение! Менеджер свяжется с Вами в течение часа в рабочее время.';
+});
+selection.querySelector('button[type="submit"]').disabled = false;
+</script>
+<script src="market.js"></script><script src="calculator.js"></script></body>
+</html>
