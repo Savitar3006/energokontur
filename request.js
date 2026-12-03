@@ -43,7 +43,7 @@ selection.addEventListener("submit", async (event) => {
   try {
     const response = await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "text/plain;charset=UTF-8" },
       body: JSON.stringify(payload),
       credentials: "omit",
       referrerPolicy: "no-referrer",
@@ -57,12 +57,15 @@ selection.addEventListener("submit", async (event) => {
       result.textContent = "Слишком много попыток отправки. Попробуйте через минуту.";
       return;
     }
-    if (!response.ok || !(await response.json()).ok) throw new Error("Unconfirmed submission");
+    if (!response.ok || !(await response.json()).ok) {
+      result.textContent = "Сервер заявок не подтвердил доставку. Попробуйте через минуту.";
+      return;
+    }
     selection.reset();
     result.textContent = "Ваша заявка отправлена. Менеджер свяжется с Вами в течение часа в рабочее время.";
     notice.hidden = false;
   } catch {
-    result.textContent = "Не удалось подтвердить отправку. Попробуйте ещё раз через минуту.";
+    result.textContent = "Не удалось связаться с сервером заявок. Проверьте подключение и попробуйте ещё раз.";
   } finally {
     clearTimeout(timeout);
     pending = false;
