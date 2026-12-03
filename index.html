@@ -276,6 +276,7 @@ input[type="text"], input[type="tel"] {
 <label>Ваш комментарий<textarea name="load" maxlength="1300" placeholder="Укажите адрес и что планируете подключить: квартиру, дом, кофейню или другой объект."></textarea></label>
 <div class="consent-row"><input id="consent" name="consent" type="checkbox" required><label for="consent">Согласен на обработку персональных данных для ответа на заявку.</label></div>
 <div hidden><label>Компания<input name="company" type="text" tabindex="-1" autocomplete="off"></label></div>
+<input type="hidden" name="receipt">
 <a class="consent-link" href="consent.html" target="_blank" rel="noopener">Текст согласия</a>
 <button class="button" type="submit" disabled>Оставить заявку</button>
 <p class="demo-result" role="status" id="result"></p>
@@ -286,6 +287,6 @@ input[type="text"], input[type="tel"] {
 </div>
 </main>
 <footer><div class="shell">ЭнергоКонтур · Учебный макет</div></footer>
-<script src="request.js?v=direct-submit"></script>
+<script src="request.js?v=native-mobile-submit"></script>
 <script src="market.js"></script><script src="calculator.js?v=compact-device-rows"></script></body>
 </html>
