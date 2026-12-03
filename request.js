@@ -26,7 +26,6 @@ selection.addEventListener("submit", async (event) => {
     type: fields.get("type"),
     customer: fields.get("customer"),
     phone: fields.get("phone"),
-    load: fields.get("load"),
     calculation: fields.get("calculation").slice(0, 1800),
     consent: fields.has("consent"),
     company: fields.get("company"),
