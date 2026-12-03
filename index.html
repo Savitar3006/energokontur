@@ -266,37 +266,20 @@ input[type="text"], input[type="tel"] {
 <a class="button" href="prices.html">Открыть прайс</a>
 </div></section>
 <section id="request"><div class="shell"><h2>Подбор системы</h2>
-<form id="selection" method="post">
+<form id="selection" method="post" data-endpoint="https://energokontur-telegram.energokontur-forms.workers.dev/lead">
 <label>Тип системы<select id="type" name="type" required><option value="">Выберите вариант</option><option value="diesel">Дизельный генератор</option><option value="inverter">Инверторная система</option><option value="solar">Система с солнечными панелями</option><option value="unsure">Ещё выбираю</option></select></label>
 <label>Как к Вам обращаться<input name="customer" type="text" autocomplete="off" required maxlength="80"></label>
 <label>Телефон для связи<input name="phone" type="tel" inputmode="tel" autocomplete="off" required maxlength="25"></label>
 <div id="request-calculation" hidden><label>Данные из калькулятора<textarea name="calculation" rows="6" readonly></textarea></label></div>
-<label>Что нужно запитать?<textarea id="request-load" name="load" placeholder="Например, дом в Бахчисарайском районе: котёл, холодильник и свет на 4 часа"></textarea></label>
+<label>Что нужно запитать?<textarea id="request-load" name="load" maxlength="1300" placeholder="Например, дом в Бахчисарайском районе: котёл, холодильник и свет на 4 часа"></textarea></label>
 <div class="consent-row"><input id="consent" name="consent" type="checkbox" required><label for="consent">Согласен на обработку персональных данных для ответа на заявку.</label></div>
+<div hidden><label>Компания<input name="company" type="text" tabindex="-1" autocomplete="off"></label></div>
 <a class="consent-link" href="consent.html" target="_blank" rel="noopener">Текст согласия</a>
 <button class="button" type="submit" disabled>Оставить заявку</button>
 <p class="demo-result" role="status" id="result"></p>
 </form></div></section>
 </main>
 <footer><div class="shell">ЭнергоКонтур · Учебный макет</div></footer>
-<script>
-const result = document.querySelector('#result');
-const selection = document.querySelector('#selection');
-const phone = selection.elements.phone;
-phone.addEventListener('input', () => phone.setCustomValidity(''));
-selection.addEventListener('input', () => { result.textContent = ''; });
-selection.addEventListener('submit', event => {
-  event.preventDefault();
-  const digits = phone.value.replace(/\D/g, '');
-  if (!/^[+\d\s()\-]+$/.test(phone.value) || !/^[78]\d{10}$/.test(digits)) {
-    phone.setCustomValidity('Введите номер в формате +7 или 8 и ещё 10 цифр.');
-    phone.reportValidity();
-    return;
-  }
-  selection.reset();
-  result.textContent = 'Спасибо за обращение! Менеджер свяжется с Вами в течение часа в рабочее время.';
-});
-selection.querySelector('button[type="submit"]').disabled = false;
-</script>
+<script src="request.js"></script>
 <script src="market.js"></script><script src="calculator.js"></script></body>
 </html>
