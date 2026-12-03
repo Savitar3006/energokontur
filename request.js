@@ -3,6 +3,8 @@ const result = document.querySelector("#result");
 const phone = selection.elements.phone;
 const submit = selection.querySelector('button[type="submit"]');
 const endpoint = selection.dataset.endpoint;
+const notice = document.querySelector("#request-toast");
+notice.querySelector("button").addEventListener("click", () => { notice.hidden = true; });
 let pending = false;
 
 phone.addEventListener("input", () => phone.setCustomValidity(""));
@@ -35,6 +37,9 @@ selection.addEventListener("submit", async (event) => {
   pending = true;
   submit.disabled = true;
   result.textContent = "Отправляем заявку…";
+  notice.hidden = true;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
   try {
     const response = await fetch(endpoint, {
       method: "POST",
@@ -42,14 +47,24 @@ selection.addEventListener("submit", async (event) => {
       body: JSON.stringify(payload),
       credentials: "omit",
       referrerPolicy: "no-referrer",
-      signal: AbortSignal.timeout(15000),
+      signal: controller.signal,
     });
+    if (response.status === 400) {
+      result.textContent = "Проверьте поля и согласие на обработку данных. Если меняли расчёт, перенесите его в заявку заново.";
+      return;
+    }
+    if (response.status === 429) {
+      result.textContent = "Слишком много попыток отправки. Попробуйте через минуту.";
+      return;
+    }
     if (!response.ok || !(await response.json()).ok) throw new Error("Unconfirmed submission");
     selection.reset();
-    result.textContent = "Спасибо за обращение! Менеджер свяжется с Вами в течение часа в рабочее время.";
+    result.textContent = "Ваша заявка отправлена. Менеджер свяжется с Вами в течение часа в рабочее время.";
+    notice.hidden = false;
   } catch {
     result.textContent = "Не удалось подтвердить отправку. Попробуйте ещё раз через минуту.";
   } finally {
+    clearTimeout(timeout);
     pending = false;
     submit.disabled = false;
   }
