@@ -153,7 +153,6 @@ input::placeholder, textarea::placeholder { color: var(--color-muted); opacity: 
 @media (min-width: 52rem) { .hero-copy > div { max-width: min(36rem, 55%); } }
 @media (max-width: 25rem) { #calculator h2 { font-size: clamp(1.5rem, 7.5vw, 2rem); overflow-wrap: anywhere; } }
 .device-row .device-name,.device-row .device-supply{min-width:0}
-.device-help{grid-column:1 / -1}
 .works-grid figure:target{outline:2px solid var(--color-accent);outline-offset:var(--space-4)}
 
 #market h2, #questions h2 { margin-bottom: var(--space-16); }
@@ -281,5 +280,5 @@ input[type="text"], input[type="tel"] {
 </main>
 <footer><div class="shell">ЭнергоКонтур · Учебный макет</div></footer>
 <script src="request.js?v=comment-price"></script>
-<script src="market.js"></script><script src="calculator.js?v=comment-price"></script></body>
+<script src="market.js"></script><script src="calculator.js?v=compact-device-rows"></script></body>
 </html>
