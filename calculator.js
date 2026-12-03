@@ -286,10 +286,11 @@ function clearCalculation() {
   requestCalculationGroup.hidden = true;
 }
 
-function transferCalculation(system, load, price) {
+function transferCalculation(system, load, price = 'уточняется') {
   setRequestType(system);
   const lines = [
     'Резерв: ' + number.format(load.period) + ' ч.',
+    'Стоимость оборудования по прайсу: ' + price + '.',
     ...load.appliances,
     'Мощность с запасом: ' + number.format(load.continuous) + ' кВт. Пуск: ' +
       number.format(load.peak) + ' кВт. Потребление: ' + number.format(load.energy) + ' кВт·ч.'
@@ -302,19 +303,21 @@ function transferCalculation(system, load, price) {
   if (load.solar && (system === 'solar' || system === 'all')) {
     lines.push('Мощность солнечных панелей: от ' + number.format(load.solar) + ' кВт.');
   }
-  if (price) lines.push('Оборудование по прайсу: ' + price + '.');
   requestCalculation.value = lines.join('\n');
   requestCalculationGroup.hidden = false;
 }
 
-function showSystem(system, load) {
-  const box = element('article', '', 'calc-offer');
-  box.append(element('h3', systemNames[system]));
-  const matching = marketOffers[system].filter(offer => {
+function matchingOffers(system, load) {
+  return marketOffers[system].filter(offer => {
     const powerFits = offer[3] >= Math.max(load.continuous, load.peak);
     const batteryFits = system === 'diesel' || offer[4] * (offer[7] === 'AGM' ? 0.45 : 0.72) >= load.energy;
     return powerFits && batteryFits && (system !== 'solar' || offer[5] >= load.solar);
   });
+}
+
+function showSystem(system, load, matching) {
+  const box = element('article', '', 'calc-offer');
+  box.append(element('h3', systemNames[system]));
   if (!matching.length) {
     box.append(element('p', 'По заданным параметрам в выборке нет комплекта. Бюджет нужно уточнить отдельно.'));
     return box;
@@ -379,16 +382,20 @@ calc.addEventListener('submit', event => {
     stats.append(entry);
   }
   const scope = calcScope.value;
-  transferCalculation(scope, load);
   const visible = scope === 'all' ? systems : [scope];
   result.append(element('h3', 'Расчёт оборудования'), stats);
   if (load.threePhase || load.unknownSupply) {
+    transferCalculation(scope, load);
     const message = load.threePhase
       ? 'В расчёте есть нагрузка на 380–400 В. Нужен трёхфазный источник и проверка нагрузки по каждой фазе. Цены однофазных комплектов здесь неприменимы.'
       : 'Уточните фазность и напряжение по паспорту выбранного оборудования. Цены появятся, когда для всех приборов будет выбрано однофазное питание 220–230 В.';
     result.append(element('p', message, 'note'));
   } else {
-    result.append(...visible.map(system => showSystem(system, load)));
+    const offersBySystem = visible.map(system => [system, matchingOffers(system, load)]);
+    const allMatchingOffers = offersBySystem.flatMap(([, offers]) => offers);
+    const price = allMatchingOffers.length ? range(allMatchingOffers) : undefined;
+    transferCalculation(scope, load, price);
+    result.append(...offersBySystem.map(([system, offers]) => showSystem(system, load, offers)));
   }
   result.focus();
 });
