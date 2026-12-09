@@ -268,6 +268,7 @@ input[type="text"], input[type="tel"] {
 <a class="button" href="prices.html">Открыть прайс</a>
 </div></section>
 <section id="request"><div class="shell"><h2>Подбор системы</h2>
+<p><a id="telegram-request" href="https://t.me/energy_contur_bot?start=site">Оставить заявку в Telegram</a></p>
 <form id="selection" method="post" data-endpoint="https://energokontur-telegram.energokontur-forms.workers.dev/lead">
 <label>Тип системы<select id="type" name="type" required><option value="">Выберите вариант</option><option value="diesel">Дизельный генератор</option><option value="inverter">Инверторная система</option><option value="solar">Система с солнечными панелями</option><option value="unsure">Ещё выбираю</option></select></label>
 <label>Как к Вам обращаться<input name="customer" type="text" autocomplete="off" required maxlength="80"></label>
@@ -288,5 +289,5 @@ input[type="text"], input[type="tel"] {
 </main>
 <footer><div class="shell">ЭнергоКонтур · Учебный макет</div></footer>
 <script src="request.js?v=native-mobile-submit"></script>
-<script src="market.js"></script><script src="calculator.js?v=compact-device-rows"></script></body>
+<script src="market.js"></script><script src="calculator.js?v=telegram-request"></script></body>
 </html>

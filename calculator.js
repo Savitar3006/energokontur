@@ -315,6 +315,32 @@ function showSystem(system, load, matching) {
   box.append(request);
   return box;
 }
+function telegramCalculation() {
+  const section = element('div', '', 'calc-offer');
+  const link = element('a', 'Отправить расчёт в Telegram');
+  const url = new URL(document.querySelector('#telegram-request').href);
+  url.searchParams.set('start', 'site_calc');
+  link.href = url.href;
+  const copy = element('button', 'Скопировать расчёт', 'secondary');
+  copy.type = 'button';
+  const status = element('p', 'Скопируйте расчёт и вставьте его в чате с ботом.', 'note');
+  status.setAttribute('role', 'status');
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(requestCalculation.value);
+      status.textContent = 'Расчёт скопирован. Откройте Telegram и вставьте его в чате с ботом.';
+    } catch {
+      requestCalculation.focus();
+      requestCalculation.select();
+      status.textContent = 'Текст расчёта выделен в форме ниже. Скопируйте его вручную.';
+    }
+  });
+  const actions = element('p');
+  actions.append(link);
+  section.append(status, copy, actions);
+  return section;
+}
+
 document.querySelectorAll('#catalog .choose').forEach(button => {
   button.addEventListener('click', () => {
     const system = button.dataset.type;
@@ -376,6 +402,7 @@ calc.addEventListener('submit', event => {
     transferCalculation(scope, load, price);
     result.append(...offersBySystem.map(([system, offers]) => showSystem(system, load, offers)));
   }
+  result.append(telegramCalculation());
   result.focus();
 });
 showPrices();
